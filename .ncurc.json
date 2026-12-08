@@ -5,6 +5,8 @@
     "typescript",
     "why-typescript: 7.0.2 fails npm install with ERESOLVE because the ts lint parser 8.72 declares a peer range of typescript <6.1.0, and its Go-built tsgo binaries trip the Grype source scan (re-tested 2026-10-20)",
     "@mojaloop/central-services-shared",
-    "why-central-services-shared: 20.0.0 (2026-11-27) is breaking: it adds startingProcess, which owns the process exit, so adopting it changes how the service starts and stops. That belongs in a maintenance PR, not a fix branch; remove this entry when the oracle adopts it (held 2026-12-07)"
+    "why-central-services-shared: 20.0.0 (2026-11-27) is breaking: it adds startingProcess, which owns the process exit, so adopting it changes how the service starts and stops. That belongs in a maintenance PR, not a fix branch; remove this entry when the oracle adopts it (held 2026-12-07)",
+    "mysql2",
+    "why-mysql2: 3.25.0 refuses to fetch the server's RSA public key over a connection without TLS unless allowPublicKeyRetrieval or serverPublicKey is set. The oracle connects to MySQL 9 (caching_sha2_password) without TLS, so 3.25+ fails to connect. Upgrade once deployments use TLS or set one of those options in DATABASE.ADDITIONAL_CONNECTION_OPTIONS (held 2026-12-07)"
   ]
 }
