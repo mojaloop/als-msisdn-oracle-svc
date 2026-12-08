@@ -34,19 +34,19 @@ export class OracleDB implements IOracleDb {
   }
 
   // Update PartyMapItem
+  // Without a subId, only the base record (subId '') of the id is updated, never its subId records
   public async update(partyMapItem: PartyMapItem): Promise<number> {
+    const subId = partyMapItem.subId ?? ''
     try {
       // Returns number of updated rows
       // Transaction to make the update atomic
       return await this.Db.transaction(async (trx): Promise<number> => {
         // Transaction is rolled back automatically if there is
         // an error and the returned promise is rejected
-        let selectQuery = trx<PartyMapItem>('oracleMSISDN').select('*').where({ id: partyMapItem.id }).limit(1)
-
-        if (partyMapItem.subId !== undefined) {
-          selectQuery = selectQuery.andWhere('subId', partyMapItem.subId)
-        }
-        const partyMapItems: PartyMapItem[] = await selectQuery
+        const partyMapItems: PartyMapItem[] = await trx<PartyMapItem>('oracleMSISDN')
+          .select('*')
+          .where({ id: partyMapItem.id, subId })
+          .limit(1)
 
         if (partyMapItems.length === 0) {
           throw new NotFoundError('oracleMSISDN', partyMapItem.id)
@@ -60,13 +60,7 @@ export class OracleDB implements IOracleDb {
           updatedItem[key] = partyMapItem[key as keyof PartyMapItem] as string | Date
         })
 
-        let updateQuery = trx<PartyMapItem>('oracleMSISDN').where({ id: partyMapItem.id }).update(updatedItem)
-
-        if (partyMapItem.subId !== undefined) {
-          updateQuery = updateQuery.andWhere('subId', partyMapItem.subId)
-        }
-
-        return updateQuery
+        return trx<PartyMapItem>('oracleMSISDN').where({ id: partyMapItem.id, subId }).update(updatedItem)
       })
     } catch (err: unknown) {
       throw this.handleDbError('error in oracleDB.update: ', err, { partyMapItem })
@@ -99,17 +93,14 @@ export class OracleDB implements IOracleDb {
     }
   }
 
-  // Delete PartyMapItem by ID
-  // Deleting PartyMapItem automatically deletes associates scopes
+  // Delete PartyMapItem by ID and subId
+  // Without a subId, only the base record (subId '') of the id is deleted, never its subId records
   public async delete(id: string, subId?: string): Promise<number> {
     try {
       // Returns number of deleted rows
-      let deleteQuery = this.Db<PartyMapItem>('oracleMSISDN').where({ id: id }).del()
-
-      if (subId !== undefined) {
-        deleteQuery = deleteQuery.andWhere('subId', subId)
-      }
-      const deleteCount: number = await deleteQuery
+      const deleteCount: number = await this.Db<PartyMapItem>('oracleMSISDN')
+        .where({ id, subId: subId ?? '' })
+        .del()
 
       if (deleteCount === 0) {
         throw new NotFoundError('oracleMSISDN', id)

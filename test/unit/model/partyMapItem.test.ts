@@ -86,6 +86,11 @@ const expectedPartyMapItemWithSubId: PartyMapItem = {
   subId: 'HOME'
 }
 
+// One id with a base entry owned by dfspa and a subId entry owned by dfspb
+const sharedId = '222222'
+const baseEntryOfDfspA: PartyMapItem = { id: sharedId, fspId: 'dfspa', subId: '' }
+const subIdEntryOfDfspB: PartyMapItem = { id: sharedId, fspId: 'dfspb', subId: 'WORK' }
+
 /*
  * PartyMapItem Resource Model Unit Tests
  */
@@ -109,6 +114,9 @@ describe('src/model/MSISDN', (): void => {
   beforeEach(async (): Promise<void> => {
     await Db<PartyMapItem>('oracleMSISDN').del()
   })
+
+  const entriesOf = (id: string): Promise<PartyMapItem[]> =>
+    Db<PartyMapItem>('oracleMSISDN').select('*').where({ id }).orderBy('subId')
 
   describe('insert', (): void => {
     it('adds entry to the database', async (): Promise<void> => {
@@ -203,6 +211,22 @@ describe('src/model/MSISDN', (): void => {
     it('throws an error on updating non-existent entry', async (): Promise<void> => {
       await expect(oracleDB.update(updatedPartyMapItem)).rejects.toThrow(NotFoundError)
     })
+
+    it('updates only the base entry when called without subId, not the subId entries of the same id', async (): Promise<void> => {
+      await Db<PartyMapItem>('oracleMSISDN').insert([baseEntryOfDfspA, subIdEntryOfDfspB])
+
+      const updateCount: number = await oracleDB.update({ id: sharedId, fspId: 'dfspc' })
+
+      expect(updateCount).toEqual(1)
+      expect(await entriesOf(sharedId)).toEqual([{ ...baseEntryOfDfspA, fspId: 'dfspc' }, subIdEntryOfDfspB])
+    })
+
+    it('throws an error on updating without subId an id that only has subId entries', async (): Promise<void> => {
+      await Db<PartyMapItem>('oracleMSISDN').insert(subIdEntryOfDfspB)
+
+      await expect(oracleDB.update({ id: sharedId, fspId: 'dfspa' })).rejects.toThrow(NotFoundError)
+      expect(await entriesOf(sharedId)).toEqual([subIdEntryOfDfspB])
+    })
   })
 
   describe('retrieve', (): void => {
@@ -282,6 +306,22 @@ describe('src/model/MSISDN', (): void => {
 
     it('throws an error on deleting non-existent entry', async (): Promise<void> => {
       await expect(oracleDB.delete(examplePartyMapItem.id)).rejects.toThrow(NotFoundError)
+    })
+
+    it('deletes only the base entry when called without subId, not the subId entries of the same id', async (): Promise<void> => {
+      await Db<PartyMapItem>('oracleMSISDN').insert([baseEntryOfDfspA, subIdEntryOfDfspB])
+
+      const deleteCount: number = await oracleDB.delete(sharedId)
+
+      expect(deleteCount).toEqual(1)
+      expect(await entriesOf(sharedId)).toEqual([subIdEntryOfDfspB])
+    })
+
+    it('throws an error on deleting without subId an id that only has subId entries', async (): Promise<void> => {
+      await Db<PartyMapItem>('oracleMSISDN').insert(subIdEntryOfDfspB)
+
+      await expect(oracleDB.delete(sharedId)).rejects.toThrow(NotFoundError)
+      expect(await entriesOf(sharedId)).toEqual([subIdEntryOfDfspB])
     })
   })
 
