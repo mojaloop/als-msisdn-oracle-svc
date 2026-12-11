@@ -1,4 +1,16 @@
 # Changelog: [mojaloop/als-msisdn-oracle-svc](https://github.com/mojaloop/als-msisdn-oracle-svc)
+### [0.0.31](https://github.com/mojaloop/als-msisdn-oracle-svc/compare/v0.0.30...v0.0.31) (2026-12-11)
+
+
+### Bug Fixes
+
+* **participants:** update or delete only the base record when no SubId is given ([#55](https://github.com/mojaloop/als-msisdn-oracle-svc/issues/55)) ([c46c843](https://github.com/mojaloop/als-msisdn-oracle-svc/commit/c46c843b332fc21400980f294cf8055bcd1a2003))
+
+
+### Chore
+
+* **sbom:** update sbom [skip ci] ([177c948](https://github.com/mojaloop/als-msisdn-oracle-svc/commit/177c948ed58e0093a310c6741eca6e0e4908d904))
+
 ### [0.0.30](https://github.com/mojaloop/als-msisdn-oracle-svc/compare/v0.0.29...v0.0.30) (2026-11-23)
 
 
