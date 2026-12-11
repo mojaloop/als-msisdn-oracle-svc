@@ -188,4 +188,38 @@ describe('participants API Tests -->', () => {
       expect(response.status).toBe(204)
     })
   })
+
+  describe('PUT and DELETE /participants/{Type}/{ID} without a SubId', () => {
+    // Each test uses a number with a base record owned by dfspa and a SubId record owned by dfspb
+    const createNumberWithSubIdRecord = async (id: string) => {
+      await axios.post(`${BASE_URL}/MSISDN/${id}`, fixtures.mockPostParticipantsRequest({ fspId: 'dfspa' }))
+      await axios.post(`${BASE_URL}/MSISDN/${id}/WORK`, fixtures.mockPostParticipantsRequest({ fspId: 'dfspb' }))
+    }
+    const subIdRecordOwner = async (id: string) =>
+      (await axios.get(`${BASE_URL}/MSISDN/${id}/WORK`)).data.partyList[0]?.fspId
+
+    test('PUT changes only the base record, not the SubId record of the same number', async () => {
+      const id = `subIdScope-${Date.now()}-put`
+      await createNumberWithSubIdRecord(id)
+
+      const response = await axios.put(
+        `${BASE_URL}/MSISDN/${id}`,
+        fixtures.mockPostParticipantsRequest({ fspId: 'dfspc' })
+      )
+
+      expect(response.status).toBe(200)
+      expect((await axios.get(`${BASE_URL}/MSISDN/${id}`)).data.partyList[0].fspId).toBe('dfspc')
+      expect(await subIdRecordOwner(id)).toBe('dfspb')
+    })
+
+    test('DELETE removes only the base record, not the SubId record of the same number', async () => {
+      const id = `subIdScope-${Date.now()}-delete`
+      await createNumberWithSubIdRecord(id)
+
+      const response = await axios.delete(`${BASE_URL}/MSISDN/${id}`)
+
+      expect(response.status).toBe(204)
+      expect(await subIdRecordOwner(id)).toBe('dfspb')
+    })
+  })
 })
