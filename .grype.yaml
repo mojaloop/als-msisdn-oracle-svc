@@ -1,6 +1,15 @@
 scan-type: source
 disabled: false
-ignore: []
+ignore:
+  - vulnerability: GHSA-4x64-245j-54h4
+    include-aliases: true
+    reason: 'Unfixable npm transitive vulnerability: css-what (moderate severity) as of 2026-12-11'
+  - vulnerability: GHSA-2xp8-p559-r942
+    include-aliases: true
+    reason: 'Unfixable npm transitive vulnerability: css-what (moderate severity) as of 2026-12-11'
+  - vulnerability: GHSA-9j36-46c5-8qff
+    include-aliases: true
+    reason: 'Unfixable npm transitive vulnerability: css-what (moderate severity) as of 2026-12-11'
 output:
   - table
   - json
