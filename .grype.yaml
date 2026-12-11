@@ -3,13 +3,22 @@ disabled: false
 ignore:
   - vulnerability: GHSA-4x64-245j-54h4
     include-aliases: true
-    reason: 'Unfixable npm transitive vulnerability: css-what (moderate severity) as of 2026-12-11'
+    reason: >-
+      css-what 6.2.2 (moderate), through central-services-shared > shins > cheerio 1.2.0; the latest cheerio-select
+      still asks for css-what ^6 and the only fix, 8.1.0, is ESM-only. The oracle builds no API docs, so cheerio
+      never runs here. Mirrors audit-ci.jsonc.
   - vulnerability: GHSA-2xp8-p559-r942
     include-aliases: true
-    reason: 'Unfixable npm transitive vulnerability: css-what (moderate severity) as of 2026-12-11'
+    reason: >-
+      css-what 6.2.2 (moderate), through central-services-shared > shins > cheerio 1.2.0; the latest cheerio-select
+      still asks for css-what ^6 and the only fix, 8.1.0, is ESM-only. The oracle builds no API docs, so cheerio
+      never runs here. Mirrors audit-ci.jsonc.
   - vulnerability: GHSA-9j36-46c5-8qff
     include-aliases: true
-    reason: 'Unfixable npm transitive vulnerability: css-what (moderate severity) as of 2026-12-11'
+    reason: >-
+      css-what 6.2.2 (moderate), through central-services-shared > shins > cheerio 1.2.0; the latest cheerio-select
+      still asks for css-what ^6 and the only fix, 8.1.0, is ESM-only. The oracle builds no API docs, so cheerio
+      never runs here. Mirrors audit-ci.jsonc.
 output:
   - table
   - json

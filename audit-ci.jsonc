@@ -31,6 +31,12 @@
     "GHSA-qv2w-fc3h-pm27",
     "GHSA-wpwg-r92p-fjjh",
     "GHSA-xm6h-2993-3ch9",
+    // css-what < 8.1.0 (moderate, published 2026-12-10). css-what 6.2.2 comes through sdk-standard-components >
+    // ml-schema-transformer-lib > central-services-shared > shins > cheerio 1.2.0 > cheerio-select 2.1.0, and the
+    // latest cheerio-select still asks for css-what ^6.1.0. The only fix, 8.1.0, is ESM-only and pairs with
+    // css-select 7. shins is only loaded by central-services-shared's API documentation builder, and the oracle
+    // registers no API documentation plugin, so cheerio never runs here. Remove these entries once cheerio-select
+    // moves to css-what 8.
     "GHSA-4x64-245j-54h4",
     "GHSA-2xp8-p559-r942",
     "GHSA-9j36-46c5-8qff"
